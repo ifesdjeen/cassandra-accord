@@ -333,6 +333,10 @@ public class CheckpointIntervalArrayBuilder<Ranges, Range, RoutingKey>
                 if (distanceToEnd >= scan.peakMax)
                     break;
 
+                // a re-entrant caller records its own index on return; counting it here would skip the backfill
+                if (tenured.index >= checkpointIndex)
+                    continue;
+
                 int scanDistance = tenured.lastIndex - tenured.index;
                 if (scanDistance <= scan.peakMax)
                     scan.updateScanDistance(tenured.index, scanDistance, null);
